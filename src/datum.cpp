@@ -166,17 +166,17 @@ static const std::unordered_map<Datum::Type, Datum_data, EnumHash> s_datums =
   { Datum::Type::NAD27,      { s_ellipsoids.at(Datum::Ellipsoid::Type::Clarke1866),
     { 8.0,      -160.0,  -176.0,   0.0,      0.0,      0.0,      0.0     } } },
   { Datum::Type::NAD83,      { s_ellipsoids.at(Datum::Ellipsoid::Type::GRS80),
-    { 0.9956,   -1.9103, -0.5215,  -0.00062, 0.025915, 0.009426, 0.011599} } },
+    { 0.9956,   -1.9013, -0.5215,  0.00062,  -0.025915, -0.009426, -0.011599 } } }, // epsg.io/6866
   { Datum::Type::NTF,        { s_ellipsoids.at(Datum::Ellipsoid::Type::Clarke1880IGN),
     { 168.0,    60.0,    -320.0,   0.0,      0.0,      0.0,      0.0     } } },
   { Datum::Type::OSGB36,     { s_ellipsoids.at(Datum::Ellipsoid::Type::Airy1830),
     { -446.448, 125.157, -542.060, 20.4894,  -0.1502,  -0.2470,  -0.8421 } } }, // epsg.io/1314
   { Datum::Type::Potsdam,    { s_ellipsoids.at(Datum::Ellipsoid::Type::Bessel1841),
-    { -582.0,   -105.0,  -414.0,   -8.3,     1.04,     0.35,     -3.08   } } },
+    { -582.0,   -105.0,  -414.0,   -8.3,     -1.04,    -0.35,    3.08    } } }, // epsg.io/1309
   { Datum::Type::TokyoJapan, { s_ellipsoids.at(Datum::Ellipsoid::Type::Bessel1841),
     { 148.0,    -507.0,  -685.0,   0.0,      0.0,      0.0,      0.0     } } },
   { Datum::Type::WGS72,      { s_ellipsoids.at(Datum::Ellipsoid::Type::WGS72),
-    { 0.0,      0.0,     -4.5,     -0.22,    0.0,      0.0,      0.554   } } },
+    { 0.0,      0.0,     -4.5,     -0.22,    0.0,      0.0,      -0.554  } } }, // epsg.io/1238
   { Datum::Type::WGS84,      { s_ellipsoids.at(Datum::Ellipsoid::Type::WGS84),
     { 0.0,      0.0,     0.0,      0.0,      0.0,      0.0,      0.0     } } }
 };
@@ -243,7 +243,8 @@ Datum::Type Datum::type() const
 
 void Datum::toDatum(cartesian::Point &point, Type targetDatum) const
 {
-  auto trans = transform(targetDatum);
+  // The transforms run from WGS84: on the way back this datum's own one is inverted.
+  auto trans = transform(targetDatum == Type::WGS84 ? m_type : targetDatum);
   if (targetDatum == Type::WGS84) {
     trans.inverse();
   }

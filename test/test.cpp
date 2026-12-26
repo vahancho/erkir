@@ -674,7 +674,8 @@ int main()
 
     // Should return to the same coordinates.
     greenwichWGS84 = greenwichOSGB36.toDatum( ellipsoidal::Datum::Type::WGS84 );
-    verifyPoint( greenwichWGS84, { 51.478, 0.0001 }, LOCATION );
+    verifyPoint( greenwichWGS84, { 51.47788, -0.00147 }, LOCATION );
+    verifyDouble( greenwichWGS84.height(), 0.012, LOCATION );
   }
   {
     ellipsoidal::Point pWGS84( 53.0, 1.0, 50.0 );
@@ -687,6 +688,18 @@ int main()
     const auto &pED50 = pWGS84.toDatum(ellipsoidal::Datum::Type::ED50);
     verifyPoint(pED50, {53.0008, 1.0014}, LOCATION);
     verifyDouble(pED50.height(), 2.721, LOCATION);
+  }
+  {
+    // Frankfurt; EPSG:1777, another transform for the same datum, gives 50.10116, 8.70100
+    ellipsoidal::Point pWGS84( 50.1, 8.7 );
+    const auto &pPotsdam = pWGS84.toDatum(ellipsoidal::Datum::Type::Potsdam);
+    verifyPoint(pPotsdam, {50.10116, 8.70099}, LOCATION);
+  }
+  {
+    // EPSG:1238 reversed
+    ellipsoidal::Point pWGS84( 51.5, -0.1 );
+    const auto &pWGS72 = pWGS84.toDatum(ellipsoidal::Datum::Type::WGS72);
+    verifyPoint(pWGS72, {51.49997, -0.10015}, LOCATION);
   }
 
   // Vector3D
